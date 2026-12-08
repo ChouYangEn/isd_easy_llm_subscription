@@ -24,11 +24,11 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-import claude_subscription as cs  # noqa: E402
+from isd_easy_llm_subscription import claude as cs  # noqa: E402
 
-_ = cs.platform.system()        # 暖 platform 的快取（見 test_claude_subscription.py）
+_ = cs.platform.system()        # 暖 platform 的快取（見 test_claude_cli.py）
 _ = tempfile.gettempdir()       # 暖 tempfile 的快取：下面會把 os.environ 換成假的
 
 FAKE_BINARY = "/fake/path/to/claude"

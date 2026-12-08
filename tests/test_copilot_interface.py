@@ -4,8 +4,8 @@ import subprocess
 
 import pytest
 
-import github_copilot_login as gcl
-from github_copilot_login import (CAPABILITIES, INTERFACE_VERSION, AuthError, CallTimeoutError, LoginError,
+from isd_easy_llm_subscription import copilot as gcl
+from isd_easy_llm_subscription.copilot import (CAPABILITIES, INTERFACE_VERSION, AuthError, CallTimeoutError, LoginError,
                                   NotInstalledError, PromptTooLongError, Reply, Result, UsageLimitError, ask,
                                   flatten_messages)
 

@@ -19,11 +19,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-import claude_subscription as cs  # noqa: E402
+from isd_easy_llm_subscription import claude as cs  # noqa: E402
 
-_ = cs.platform.system()        # 暖 platform 的快取（見 test_claude_subscription.py）
+_ = cs.platform.system()        # 暖 platform 的快取（見 test_claude_cli.py）
 
 FAKE_BINARY = "/fake/path/to/claude"
 
@@ -54,7 +54,7 @@ class Base(unittest.TestCase):
 
 class TestNames(unittest.TestCase):
     def test_old_names_still_import(self):
-        from claude_subscription import (ask, ask_stream, ClaudeError, ClaudeAuthError,  # noqa: F401
+        from isd_easy_llm_subscription.claude import (ask, ask_stream, ClaudeError, ClaudeAuthError,  # noqa: F401
                                          ClaudeNotFoundError, ClaudeUsageLimitError)
 
     def test_unified_names_are_aliases_not_new_classes(self):

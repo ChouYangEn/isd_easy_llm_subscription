@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-tests/test_claude_subscription.py
-=================================
-claude_subscription 的離線測試。
+tests/test_claude_cli.py（原 ClaudeLogin 的 tests/test_claude_subscription.py）
+==============================================================================
+isd_easy_llm_subscription.claude（原 claude_subscription）的離線測試。
 
 全程 mock 掉 ``subprocess.run``，**不會真的呼叫 Claude、不花任何錢、不需要網路**，
 也不需要本機裝過 Claude Code。可以安心在 CI 跑。
@@ -27,9 +27,9 @@ from tempfile import TemporaryDirectory
 from unittest import mock
 
 # 讓測試不必先安裝套件就能 import 到專案根目錄的模組。
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-import claude_subscription as cs  # noqa: E402
+from isd_easy_llm_subscription import claude as cs  # noqa: E402
 
 # 有些測試會 mock 掉 subprocess.run（那是模組層級的屬性，等於全域生效）。
 # Windows 上 platform.system() 第一次呼叫時內部也會用到 subprocess，會連帶壞掉。

@@ -1,6 +1,8 @@
 """
-claude_subscription.py
-======================
+isd_easy_llm_subscription.claude（原 claude_subscription.py）
+=============================================================
+
+（併入 isd_easy_llm_subscription 0.6.0；舊的 ``import claude_subscription`` 仍可用，指向這個模組。）
 
 在程式裡呼叫 Claude，**透過官方 Claude Code 執行檔**（``claude -p`` headless 模式），
 可使用「Claude 訂閱方案（Pro / Max OAuth 登入）」或「API key」。零第三方相依套件。
@@ -48,10 +50,10 @@ claude_subscription.py
 
 使用方式
 --------
-1. Python 程式內：``from claude_subscription import ask``
-2. 任何語言（shell out）：``python claude_subscription.py --model haiku "你的提示"``
-3. 新電腦先自我診斷：``python claude_subscription.py --check``
-4. 乾淨、只能上網搜尋的搜尋員：``from claude_subscription import search``；
+1. Python 程式內：``from isd_easy_llm_subscription.claude import ask``（舊寫法 ``from claude_subscription import ask`` 仍可用）
+2. 任何語言（shell out）：``python -m isd_easy_llm_subscription.claude --model haiku "你的提示"``（裝好後也可以 ``claude-sub …``）
+3. 新電腦先自我診斷：``python -m isd_easy_llm_subscription.claude --check``
+4. 乾淨、只能上網搜尋的搜尋員：``from isd_easy_llm_subscription.claude import search``；
    ``search(query)`` 回傳 ``{"text", "sources"}``（隔離模式，見 ask() 的 ``isolated``）。
 """
 
@@ -75,7 +77,18 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-__version__ = "0.5.1"
+from . import __version__  # 版本號跟著整合包
+from ._interface import (
+    _MULTI_TURN_HEAD,
+    _ROLE_HEAD,
+    LoginError,
+    _content_text,
+    flatten_messages,
+)
+from ._interface import AuthError as _SharedAuthError
+from ._interface import CallTimeoutError as _SharedCallTimeoutError
+from ._interface import NotInstalledError as _SharedNotInstalledError
+from ._interface import UsageLimitError as _SharedUsageLimitError
 
 __all__ = [
     "ask",
@@ -293,27 +306,22 @@ class ClaudeResult:
         return json.loads(self.text)
 
 
-class LoginError(Exception):
-    """統一呼叫介面的共同基底：這個套件丟出的每一種「叫不動」都是它的子類別（三個訂閱登入套件同名）。
-
-    ``kind``：給程式分類用的短字串——``"quota_exhausted"``（額度用完）、``"auth_invalid"``（沒登入／過期）、
-    ``"not_installed"``（找不到 claude）、``"timeout"``（逾時）、``"unsupported"``（這版 claude 缺旗標）、
-    ``"unknown"``（其他）。呼叫端給錯的參數另外丟 ``ValueError``，不在這個階層裡。"""
-
-    kind = "unknown"
+# LoginError（統一呼叫介面的共同基底）定義在 _interface，三家共用。Claude 的 kind 另外有 "unsupported"（這版 claude 缺旗標）。
 
 
 class ClaudeError(RuntimeError, LoginError):
     """呼叫失敗時丟出。對應結束碼 1。"""
 
 
-class ClaudeAuthError(ClaudeError):
-    """認證失敗：沒登入、token 過期、API key 無效。對應結束碼 3。"""
+class ClaudeAuthError(ClaudeError, _SharedAuthError):
+    """認證失敗：沒登入、token 過期、API key 無效。對應結束碼 3。
+
+    也是共用的 ``isd_easy_llm_subscription.AuthError``，所以 ``except AuthError`` 三家都接得到。"""
 
     kind = "auth_invalid"
 
 
-class ClaudeUsageLimitError(ClaudeError):
+class ClaudeUsageLimitError(ClaudeError, _SharedUsageLimitError):
     """訂閱的使用額度用完了（HTTP 429、「You've hit your session limit」這類）。結束碼 1。
 
     ``resets``：Claude 說的重置時間原文（例如 ``"7pm (Asia/Taipei)"``），抓不到就是空字串。
@@ -328,7 +336,7 @@ class ClaudeUsageLimitError(ClaudeError):
         self.retry_after = retry_after
 
 
-class ClaudeTimeoutError(ClaudeError):
+class ClaudeTimeoutError(ClaudeError, _SharedCallTimeoutError):
     """呼叫逾時（``timeout`` 秒內沒跑完）。繼承 ClaudeError，所以既有的 ``except ClaudeError`` 照樣接得到。結束碼 1。"""
 
     kind = "timeout"
@@ -347,10 +355,10 @@ class ClaudeIsolationUnsupportedError(ClaudeError):
         self.missing = list(missing or [])
 
 
-class ClaudeNotFoundError(FileNotFoundError, LoginError):
+class ClaudeNotFoundError(FileNotFoundError, _SharedNotInstalledError):
     """找不到 claude 執行檔。對應結束碼 2。
 
-    繼承 FileNotFoundError 以維持與舊版程式碼的相容性；也是 LoginError（統一介面），
+    繼承 FileNotFoundError 以維持與舊版程式碼的相容性；也是 NotInstalledError／LoginError（統一介面），
     但**不是** ClaudeError——既有的 ``except ClaudeError`` 不會多接到它。
     """
 
@@ -384,65 +392,7 @@ CAPABILITIES = {
 }
 _DEFAULT_MODEL = "haiku"
 
-_MULTI_TURN_HEAD = ("Below is a conversation between a user and an assistant. "
-                    "Reply as the assistant to the last user message, with the assistant's reply only.")
-_ROLE_HEAD = {"user": "### User", "assistant": "### Assistant"}
-
-
-def _content_text(content: Any) -> str:
-    """訊息內容 → 文字。字串原樣；OpenAI 式 parts 清單只收 type=text，其他（圖片…）丟 ValueError。"""
-    if content is None:
-        return ""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, (list, tuple)):
-        parts = []
-        for part in content:
-            if isinstance(part, str):
-                parts.append(part)
-            elif isinstance(part, dict) and part.get("type", "text") == "text":
-                parts.append(str(part.get("text") or ""))
-            else:
-                kind = part.get("type") if isinstance(part, dict) else type(part).__name__
-                raise ValueError(f"這個來源只收文字，不支援 {kind!r} 內容（例如圖片）。")
-        return "".join(parts)
-    raise ValueError(f"訊息內容要是字串或文字 parts 清單，收到 {type(content).__name__}。")
-
-
-def flatten_messages(messages_or_prompt: Any, system: Optional[str] = None) -> tuple:
-    """字串或訊息清單 → ``(system, prompt)``（三個訂閱登入套件的寫法一模一樣）。
-
-    * 字串：原樣當 prompt，system 照給的。
-    * 清單：每則是 dict（``role``、``content``）或有 ``.role``／``.content`` 的物件。
-      ``system`` 的內容收進 system（跟參數給的用空行接在後面）；``user``／``assistant`` 是對話；
-      其他角色（``tool``…）丟 ValueError——這個來源沒有工具呼叫。內容可以是字串或 OpenAI 式 parts（只收文字）。
-    * 只有一則 user（可以加 system）：prompt 就是那則原文。多輪：攤成一段逐字稿，最後一則必須是 user。"""
-    if isinstance(messages_or_prompt, str):
-        return system, messages_or_prompt
-    if messages_or_prompt is None or isinstance(messages_or_prompt, (bytes, dict)):
-        raise ValueError("要給字串，或訊息清單（每則有 role、content）。")
-    systems, turns = [], []
-    for msg in messages_or_prompt:
-        if isinstance(msg, dict):
-            role, content = msg.get("role"), msg.get("content")
-        else:
-            role, content = getattr(msg, "role", None), getattr(msg, "content", None)
-        role = str(role or "").lower()
-        text = _content_text(content)
-        if role == "system":
-            if text.strip():
-                systems.append(text)
-        elif role in _ROLE_HEAD:
-            turns.append((role, text))
-        else:
-            raise ValueError(f"不支援的訊息角色 {role!r}：這個來源只有 system／user／assistant，沒有工具呼叫。")
-    if not turns or turns[-1][0] != "user":
-        raise ValueError("訊息清單裡最後一則（system 以外）必須是 user。")
-    merged = "\n\n".join(s for s in ([system] if system else []) + systems) or system
-    if len(turns) == 1:
-        return merged, turns[0][1]
-    body = "\n\n".join(f"{_ROLE_HEAD[role]}\n{text}" for role, text in turns)
-    return merged, f"{_MULTI_TURN_HEAD}\n\n{body}"
+# _MULTI_TURN_HEAD、_ROLE_HEAD、_content_text、flatten_messages 定義在 _interface（三家共用，逐字相同）。
 
 
 def _normalize_usage(raw: Any, model_usage: Any) -> dict:

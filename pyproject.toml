@@ -1,0 +1,68 @@
+[build-system]
+# setuptools>=77 才支援 PEP 639 的 SPDX license 表示法（license = "MIT"）
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "isd-easy-llm-subscription"
+dynamic = ["version"]          # 版本號的唯一真實來源是 isd_easy_llm_subscription.__version__
+description = "把常見的 AI 訂閱（Claude Code、GitHub Copilot、Codex／ChatGPT）當 API key 用：驅動這台已登入的官方 CLI（零第三方相依）"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "ChouYangEn" }]
+keywords = ["claude", "claude-code", "github-copilot", "codex", "chatgpt", "cli", "llm", "subscription"]
+dependencies = []              # 純標準函式庫，無任何相依
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/ChouYangEn/isd_easy_llm_subscription"
+Repository = "https://github.com/ChouYangEn/isd_easy_llm_subscription"
+Issues = "https://github.com/ChouYangEn/isd_easy_llm_subscription/issues"
+
+[project.optional-dependencies]
+# 只給開發用（跑測試、打包）；沒有指向 isd_easy_llm_apikey 的 extra（兩邊都還不在 PyPI，寫裸名有被搶註的風險）
+dev = ["pytest", "build"]
+
+[project.scripts]
+claude-sub = "isd_easy_llm_subscription.claude:_main"       # 契約不變：ClaudeLogin 的 claude-sub
+isd-llm-sub = "isd_easy_llm_subscription.__main__:main"     # 通用：providers／claude／copilot／codex
+
+# isd_easy_llm_apikey 用這個群組找來源；這裡登記三個 remote/subscription/* 來源（只是中繼資料，不會 import apikey）
+[project.entry-points."isd_easy_llm_apikey.adapters"]
+"remote.subscription.claude" = "isd_easy_llm_subscription.apikey_bridge:claude"
+"remote.subscription.github_copilot" = "isd_easy_llm_subscription.apikey_bridge:github_copilot"
+"remote.subscription.chatgpt" = "isd_easy_llm_subscription.apikey_bridge:chatgpt"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+# 舊名的相容層（頂層模組）：import claude_subscription／github_copilot_login／chatgpt_login 仍可用
+py-modules = ["claude_subscription", "github_copilot_login", "chatgpt_login"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+isd_easy_llm_subscription = ["py.typed"]
+
+[tool.setuptools.dynamic]
+version = { attr = "isd_easy_llm_subscription.__version__" }
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

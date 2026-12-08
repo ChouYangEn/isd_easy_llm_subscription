@@ -6,8 +6,8 @@ import subprocess
 
 import pytest
 
-import chatgpt_login as cl
-from chatgpt_login import (CAPABILITIES, INTERFACE_VERSION, AuthError, CallTimeoutError, LoginError,
+from isd_easy_llm_subscription import codex as cl
+from isd_easy_llm_subscription.codex import (CAPABILITIES, INTERFACE_VERSION, AuthError, CallTimeoutError, LoginError,
                            NotInstalledError, Reply, Result, UsageLimitError, ask, flatten_messages, parse_events)
 
 OK = "\n".join(json.dumps(e) for e in [

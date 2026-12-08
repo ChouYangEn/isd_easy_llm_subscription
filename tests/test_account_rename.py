@@ -20,7 +20,12 @@ ROOT = Path(__file__).resolve().parents[1]
 OLD = "ChouYangEn" + "0401"          # 拆開寫，本檔才不會自己命中
 PATTERN = re.compile(re.escape(OLD) + r"(?:/|\.github\.io)", re.IGNORECASE)
 SELF = Path(__file__).resolve().relative_to(ROOT).as_posix()
-ALLOW: set[str] = {"CHANGELOG.md"}   # 講改名歷史的敘述放這裡（相對 repo 根目錄的路徑）
+ALLOW: set[str] = {                  # 講改名歷史的敘述放這裡（相對 repo 根目錄的路徑）
+    "CHANGELOG.md",
+    "docs/history/CHANGELOG-claude.md",
+    "docs/history/CHANGELOG-copilot.md",
+    "docs/history/CHANGELOG-chatgpt.md",
+}
 MAX_BYTES = 20 * 1024 * 1024         # 太大的資料檔不掃
 
 

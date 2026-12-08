@@ -2,7 +2,7 @@ import subprocess
 
 import pytest
 
-from github_copilot_login import MAX_PROMPT_CHARS, NOT_FOUND, LoginError, argv, ask
+from isd_easy_llm_subscription.copilot import MAX_PROMPT_CHARS, NOT_FOUND, LoginError, argv, ask
 
 
 class Done:
