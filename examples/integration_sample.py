@@ -2,8 +2,16 @@
 """
 integration_sample.py
 =====================
-示範「另一支程式」如何呼叫本 CLI 拿到結果——**用 subprocess，不需要 import 本專案、
-也不需要 pip install**。把這個 `call()` 函式複製到你的程式裡就能用。
+示範「另一支程式」如何呼叫本 CLI（isd_easy_llm_subscription.claude，原 claude_subscription）拿到結果——
+**用 subprocess，不需要 import 本專案**。把這個 `call()` 函式複製到你的程式裡就能用。
+
+本 CLI 的位置，三種寫法擇一（改下面的 `CLI`）：
+  (A) 預設、不用安裝：`[sys.executable, "-m", "isd_easy_llm_subscription.claude"]`。
+      這個範例旁邊有 `../src/isd_easy_llm_subscription`（也就是在 repo 裡直接跑）時，
+      `call()` 會把那個 `src` 接到子程序 `PYTHONPATH` 的最前面，所以 clone 下來就能跑。
+      複製到別的地方用時，把 `SRC` 改成你放 repo 的 `src` 資料夾，或改用 (B)。
+  (B) 已 `pip install`（從原始碼或 release wheel）：`CLI = ["claude-sub"]`。
+  (C) 啟動器（把 repo 的 scripts 資料夾加入 PATH）：`CLI = ["claude-ask"]`（Windows 是 claude-ask.bat）。
 
 要點：
   * 用 `--format json`：stdout 會是一個乾淨的 JSON 物件（答案 + session_id + 花費）。
@@ -27,14 +35,15 @@ import subprocess
 import sys
 from pathlib import Path
 
-# 本 CLI 的位置。三種寫法擇一：
-#   (A) 指向同/已知資料夾的 claude_subscription.py（本範例用這個，最不依賴環境）
+# 本 CLI 的位置。三種寫法擇一（見檔頭）：
+#   (A) python -m isd_easy_llm_subscription.claude（預設；旁邊有 ../src 時自動接上 PYTHONPATH，不用安裝）
 #   (B) 已 pip install：CLI = ["claude-sub"]
-#   (C) 已把資料夾加入 PATH：CLI = ["claude-ask"]      # Windows 用 claude-ask.bat
+#   (C) 已把 scripts 資料夾加入 PATH：CLI = ["claude-ask"]      # Windows 用 claude-ask.bat
 HERE = Path(__file__).resolve().parent
-CLI = [sys.executable, str(HERE / "claude_subscription.py")]
+SRC = HERE.parent / "src"          # (A) 用：repo 裡的原始碼資料夾；不存在就不動 PYTHONPATH
+CLI = [sys.executable, "-m", "isd_easy_llm_subscription.claude"]
 
-# 結束碼 → 人看得懂的原因。跟 claude_subscription.EXIT_* 對應。
+# 結束碼 → 人看得懂的原因。跟 isd_easy_llm_subscription.claude.EXIT_* 對應。
 EXIT_REASONS = {
     1: "呼叫失敗（額度、逾時或模型錯誤）——可以重試",
     2: "找不到 claude 執行檔——請對方安裝官方 Claude Code",
@@ -102,6 +111,8 @@ def call(
 
     env = dict(os.environ)
     env["PYTHONUTF8"] = "1"  # 確保跨平台 UTF-8
+    if (SRC / "isd_easy_llm_subscription").is_dir():  # (A)：在 repo 裡直接跑，不用安裝
+        env["PYTHONPATH"] = os.pathsep.join(p for p in (str(SRC), env.get("PYTHONPATH", "")) if p)
     proc = subprocess.run(
         args,
         capture_output=True,

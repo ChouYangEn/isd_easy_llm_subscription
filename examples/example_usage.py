@@ -13,7 +13,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-from claude_subscription import ClaudeError, ask
+# 在 repo 裡直接跑（沒 pip install）時，用旁邊的 ../src；已安裝就用安裝的版本
+_SRC = Path(__file__).resolve().parent.parent / "src"
+if (_SRC / "isd_easy_llm_subscription").is_dir() and str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
+
+from isd_easy_llm_subscription.claude import ClaudeError, ask  # noqa: E402
 
 
 def demo_1_純文字整理():

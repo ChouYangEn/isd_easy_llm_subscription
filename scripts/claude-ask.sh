@@ -26,4 +26,6 @@ if [ -z "$PY" ]; then
     exit 4
 fi
 
-exec "$PY" "$DIR/claude_subscription.py" "$@"
+# 用 repo 裡的原始碼（scripts 的上一層的 src），不用安裝
+export PYTHONPATH="$DIR/../src${PYTHONPATH:+:$PYTHONPATH}"
+exec "$PY" -m isd_easy_llm_subscription.claude "$@"

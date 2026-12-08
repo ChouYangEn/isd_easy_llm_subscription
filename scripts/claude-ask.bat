@@ -9,5 +9,7 @@ REM  (Comments kept ASCII-only: cmd.exe misparses non-ASCII .bat files.)
 REM ===================================================================
 setlocal
 set "PYTHONUTF8=1"
-python "%~dp0claude_subscription.py" %*
+REM Use the source in this repo (src next to the scripts folder), no install needed.
+set "PYTHONPATH=%~dp0..\src;%PYTHONPATH%"
+python -m isd_easy_llm_subscription.claude %*
 exit /b %ERRORLEVEL%
