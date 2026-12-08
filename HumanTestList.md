@@ -17,6 +17,16 @@
 - [ ] 2026-11-23 · 新電腦裝 Claude Code 要不要 Git Bash、PATH 有沒有自動設好 · 在沒裝過 Git 的 Windows 上跑 `irm https://claude.ai/install.ps1 | iex`，重開 PowerShell 後打 `claude --version`；再跑 `claude` 第一次登入 · 記下：有沒有要求先裝 Git／Git Bash（原文）、`claude` 是否直接找得到（找不到時實際裝在哪個資料夾）、第一次執行依序問了哪些問題（佈景主題、登入方式、信任資料夾的實際用詞），交回改教學步驟 3、4
 - [ ] 2026-12-02 · 陌生人照 5 分鐘上手從零安裝 · 找一位沒用過這個套件的人、一台乾淨的電腦（Windows 或 macOS／Linux 皆可），只給他 GitHub 連結，請他照 docs/QUICKSTART.md 走完：前置需求 → 安裝 A／B／C 任一種 → `claude-sub --check --no-ping` → 最小 Python 範例 → `claude-sub "…"` · 不需要問人就能走完；每個指令都照文件的樣子成功；卡住的地方與實際畫面記下來交回改文件
 
+### 來源：GithubCopilotLogin v0.2.0（4e1baef）
+
+- [ ] 2026-11-23 · 真的 copilot 第一次呼叫 · 裝好並登入 copilot 後跑 `python -c "from github_copilot_login import ask; print(ask('請只回一個字：好'))"` · 印出 `Reply(text='好', …)`
+- [ ] 2026-11-23 · 沒登入時的錯誤字串 · 登出 copilot 後跑同一行 · 丟 `AuthError`；若是一般 `LoginError`，把 copilot 的原文記下來補進 `_AUTH_RE`
+- [ ] 2026-11-23 · 額度用完時的錯誤字串 · 下次真的遇到時記下錯誤原文 · 丟 `UsageLimitError`；不是的話把原文補進 `_LIMIT_RE`
+- [ ] 2026-11-23 · 系統提示接在最前面有效 · `ask('說好', system='只回一個英文單字')` · 回一個英文單字
+- [ ] 2026-11-23 · 逾時會不會留下 node 程序（Windows，npm 的 copilot.cmd）· `ask('寫一篇很長的文章', timeout=5)` 後看工作管理員 · 沒有殘留的 node／copilot（有的話記下來，要改成殺整棵程序樹）
+- [ ] 2026-11-23 · 新手教學能照著走完 · 找一台新電腦，照 docs/TUTORIAL.md 從頭走一遍 · 每一步「會看到什麼」都對得上；對不上的記下實際畫面交回改教學
+- [ ] 2026-11-23 · 真的 copilot CLI 能不能跑（Windows）· 新電腦上 `winget install Microsoft.PowerShell`、`winget install GitHub.Copilot` → `copilot` 登入 → 教學步驟 8 的 `python -c …`；在 Windows PowerShell 5.1 與 PowerShell 7 各跑一次 · 有回答；記下 winget 裝完 `copilot` 是否直接在 PATH 上、5.1 視窗裡能不能用、資料夾信任或權限有沒有擋住無人值守的呼叫（原文）
+
 ## 測過了
 
 （還沒有）
