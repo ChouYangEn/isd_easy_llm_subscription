@@ -1,5 +1,7 @@
 # 隔離模式（isolated）真機驗證清單
 
+> **2026-12-08 搬家說明**：這份是 ClaudeLogin 合併進 isd_easy_llm_subscription 之前寫的，內文原樣保留。現在的模組是 `isd_easy_llm_subscription.claude`（舊的 `import claude_subscription` 仍可用，會出 DeprecationWarning）；安裝方式、檔案位置（例如 `src/`、`examples/`、`scripts/`）與最新說明以 repo 根目錄的 README 為準。
+
 **這份全部勾完才算過關。** 自動測試（`tests/test_isolated.py`）只證明「組出來的參數與環境變數符合設計」，
 不會真的呼叫 Claude；下面每一項都要在真機上跑過、把結果寫進「結果」欄（通過／失敗＋日期＋誰驗的）。
 測試用的暗號與檔案用完要刪掉。

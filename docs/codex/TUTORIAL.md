@@ -1,5 +1,7 @@
 # 新手教學：用自己的 ChatGPT 訂閱，在 Python 裡問一句話
 
+> **2026-12-08 搬家說明**：這份是 ChatGPTLogin 合併進 isd_easy_llm_subscription 之前寫的，內文原樣保留。現在的模組是 `isd_easy_llm_subscription.codex`（舊的 `import chatgpt_login` 仍可用，會出 DeprecationWarning）；安裝方式、檔案位置（例如 `src/`、`examples/`、`scripts/`）與最新說明以 repo 根目錄的 README 為準。
+
 這份教學寫給**沒什麼電腦概念的人**。照著一步一步做，每一步都寫了「要打什麼」「會看到什麼」「不是這樣怎麼辦」。
 完整的說明在 [README](../README.md)。
 

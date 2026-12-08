@@ -6,6 +6,13 @@
 
 ## 待測
 
+### 合併後（2026-12-08，isd_easy_llm_subscription 0.6.0）
+
+- [ ] 2026-12-08 · 真的 claude／copilot／codex 各跑一次 `isd-llm-sub` · 三個官方 CLI 都登入後：`isd-llm-sub claude "請只回一個字：好"`、`isd-llm-sub copilot "請只回一個字：好"`、`isd-llm-sub codex "請只回一個字：好" --format json`；再各登出一次重跑 · 有回答、結束碼 0；登出時結束碼 3（copilot／codex 若是 1，把錯誤原文記下來補進各自的 `_AUTH_RE`）；沒裝 CLI 的那一家結束碼 2
+- [ ] 2026-12-08 · 舊程式 `import claude_subscription` 還能跑 · 拿一支合併前寫的程式（`from claude_subscription import ask`、`import github_copilot_login`、`import chatgpt_login`），在只裝了 isd_easy_llm_subscription 的 venv 照跑；再跑一次 `python <repo>/src/claude_subscription.py --check` · 程式照常跑完，只多 `DeprecationWarning`；`except claude_subscription.ClaudeError` 照樣接得到
+- [ ] 2026-12-08 · 照 `examples/integration_sample.py` 的 (A)(B)(C) 各跑一次 · (A) 不安裝、在 repo 裡 `python examples/integration_sample.py`；(B) `pip install -e .` 後把 `CLI` 改成 `["claude-sub"]`；(C) 把 `scripts` 加進 PATH、`CLI` 改成 `["claude-ask"]`（Windows 用 claude-ask.bat，macOS／Linux 用 claude-ask.sh）· 三種都印出單次與延續的回答；故意登出時丟 `ClaudeCliError`，`exit_code == 3`
+- [ ] 2026-12-08 · 裝 isd_easy_llm_apikey 後三個來源自動出現 · 新 venv 裝 isd_easy_llm_apikey 0.7 與本套件（wheel 或 -e）→ `isd_easy_llm_apikey catalog` → 建 `remote/subscription/claude` profile 跑 `probe(send=True)` 與 `chat()` · 三個訂閱來源是 `[可用]`、標「工具 ✗ 只能聊天」；回得出字；只移除本套件後三個來源變成「要先安裝 isd_easy_llm_subscription」
+
 ### 來源：ClaudeLogin v0.5.1（13dcf55）
 
 > 隔離模式的真機清單另見 `docs/testing/isolated-mode-checklist.md`（這份只列統一介面 0.5.0 的項目）。

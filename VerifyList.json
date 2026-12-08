@@ -1,0 +1,40 @@
+{
+  "schema": "verifylist/1",
+  "items": [
+    {
+      "id": "sub-full-suite",
+      "what": "Whole offline test suite (fake subprocesses; no real CLI, no network). tests/test_apikey_bridge.py is skipped unless isd_easy_llm_apikey is installed",
+      "run": ["python", "-m", "pytest", "-q"],
+      "cwd": ".", "env": {}, "expect": "exit 0", "needs": [], "since": "2026-12-08",
+      "status": "pass", "last_run": "2026-12-08", "last_result": "python 3.11 and 3.13: 290 passed, 1 skipped, 40 subtests passed; with isd_easy_llm_apikey 0.7.0a1 installed (-e): 321 passed, 40 subtests passed"
+    },
+    {
+      "id": "sub-unittest",
+      "what": "The unittest-style suites (the three Claude files and test_account_rename) also run under unittest",
+      "run": ["python", "-m", "unittest", "discover", "-s", "tests"],
+      "cwd": ".", "env": {}, "expect": "exit 0", "needs": [], "since": "2026-12-08",
+      "status": "pass", "last_run": "2026-12-08", "last_result": "Ran 197 tests, OK (python 3.11 and 3.13)"
+    },
+    {
+      "id": "sub-import-light",
+      "what": "Importing the package loads no provider module, no shim and not isd_easy_llm_apikey",
+      "run": ["python", "-c", "import sys, isd_easy_llm_subscription; bad = {'isd_easy_llm_subscription.claude', 'isd_easy_llm_subscription.copilot', 'isd_easy_llm_subscription.codex', 'isd_easy_llm_subscription.apikey_bridge', 'claude_subscription', 'github_copilot_login', 'chatgpt_login', 'isd_easy_llm_apikey'} & set(sys.modules); assert not bad, bad"],
+      "cwd": ".", "env": {"PYTHONPATH": "src"}, "expect": "exit 0", "needs": [], "since": "2026-12-08",
+      "status": "pass", "last_run": "2026-12-08", "last_result": "exit 0"
+    },
+    {
+      "id": "sub-claude-version-no-install",
+      "what": "python -m isd_easy_llm_subscription.claude --version works without claude installed (integration_sample (A))",
+      "run": ["python", "-m", "isd_easy_llm_subscription.claude", "--version"],
+      "cwd": ".", "env": {"PYTHONPATH": "src"}, "expect": "exit 0, prints 0.6.0", "needs": [], "since": "2026-12-08",
+      "status": "pass", "last_run": "2026-12-08", "last_result": "claude-subscription 0.6.0"
+    },
+    {
+      "id": "sub-wheel-contents",
+      "what": "python -m build: the wheel has the package, the three shim modules, py.typed; entry_points.txt has claude-sub, isd-llm-sub and the three isd_easy_llm_apikey.adapters entries; no runtime Requires-Dist (only the dev extra)",
+      "run": ["python", "-m", "build", "-o", "<temp dir>"],
+      "cwd": ".", "env": {}, "expect": "exit 0", "needs": ["network"], "since": "2026-12-08",
+      "status": "pass", "last_run": "2026-12-08", "last_result": "isd_easy_llm_subscription-0.6.0-py3-none-any.whl checked by hand; not committed"
+    }
+  ]
+}

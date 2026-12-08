@@ -1,5 +1,7 @@
 # 5 分鐘上手：claude_subscription
 
+> **2026-12-08 搬家說明**：這份是 ClaudeLogin 合併進 isd_easy_llm_subscription 之前寫的，內文原樣保留。現在的模組是 `isd_easy_llm_subscription.claude`（舊的 `import claude_subscription` 仍可用，會出 DeprecationWarning）；安裝方式、檔案位置（例如 `src/`、`examples/`、`scripts/`）與最新說明以 repo 根目錄的 README 為準。
+
 > GitHub：<https://github.com/ChouYangEn/ClaudeLogin> ·
 > 下載（Releases）：<https://github.com/ChouYangEn/ClaudeLogin/releases> ·
 > 回報問題（Issues）：<https://github.com/ChouYangEn/ClaudeLogin/issues>
